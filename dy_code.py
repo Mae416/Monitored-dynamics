@@ -2,16 +2,16 @@ import random
 pair_list=[]
 pairlist= []
 qubits=int(10)#sys.arg[0] #input number of qubits,
-j=42#sys.arg[1]random seed
-counts_step=5#sys.arg[2] number of counts before printig list
-bond_step=5#sys.arg[3] how often to print bonds across
-runs=11#sys.arg[4] number of runs
+j=42#sys.arg[1]#random seed
+counts_step=5#sys.arg[2] #number of counts before printig list
+bond_step=5#sys.arg[3] #how often to print bonds across
+runs=11#sys.arg[4] #number of runs
 random.seed(j)#input some int for seed
-single=0#sys.arg[5] probability % of testing a signle site vs double
-alpha=0.01#decay rate less than 1 used in 1/r^alpha to find drop off of r rate acceptance 
+single=0#sys.arg[5] #probability (>1) of testing a signle site vs double
+alpha=0.01#decay rate (>1) used in 1/r^alpha to find drop off of r rate acceptance 
 randlist=[]#list of accepted r values between sites
 
-m=int(qubits/2)
+m=int(qubits/2)#halfway point of data set
 counts=0#number of counts
 bonds=0#number of across bonds for final state
 
@@ -26,10 +26,10 @@ def add_one():#counts the steps
     counts=int(counts)
     counts+=1
     if counts%counts_step==0:#prints list for step
-        print(pair_list)
-        print(pairlist, end='\n')
+        print(pair_list)#instead of print-have save to file
+        print(pairlist, end='\n')#
     if counts%bond_step==0:#prints number of across bonds per step
-        print(bonds)
+        print(bonds)#instead of print-have save to file
 
 def across(j):#counts bonds across
     global bonds
@@ -58,7 +58,7 @@ def test_2site(s,l):
     a=pairlist[s]
     b=pairlist[l]
     if s==l:
-        add_one() #should I still consider as a count??
+        add_one() #this step is arbitrary as this event is accounted for in main
     else:
         if a=="x" and b=="x":#if both sites are unpaired, pair them
             pairlist[s]=l
@@ -71,7 +71,7 @@ def test_2site(s,l):
                 across(1)
             add_one()
          
-        if a!="x" and b!="x": #if both are in pairs, swap them#what if I put through two sites that are already paired
+        if a!="x" and b!="x": #if both are in pairs, swap them #if sites are already paired it still counts as a step
             pairlist[s]=l
             pairlist[l]=s
             pairlist[a]=b
@@ -113,7 +113,7 @@ def test_2site(s,l):
    
 if __name__ == "__main__":
     create_(qubits)
-#     print(pair_list)
+#     print(pair_list)#tests
 #     print(pairlist)
 #     print(qubits)
     for i in range(0,runs):
@@ -125,20 +125,21 @@ if __name__ == "__main__":
             #print("a=",a)
             #print("b=",b)
             r=abs(a-b)#distance of sites
-            #if a==b:
-                #add_one()#happens if we are testinf two sites and they are the same space, add a count annd throw away
+            if a==b:
+                add_one()#happens if we are testing two sites and they are the same space, add a count and throw away
             if a!=b:
-                accept= (1/(r**alpha))*100#accaptance rate of sites, decay rate for dustance
-                g=random.randint(0,100)#geerate random number
-                if g <= accept:#if this is true, it is w/i accepance and the sites are tested.
+                accept= (1/(r**alpha))*100#acceptance rate of sites, decay rate for distance
+                g=random.randint(0,100)#generate random number
+                if g <= accept:#if this is true, it is w/i accepance and the sites are tested.()
                     randlist.append(r)#distance is added to a list
                     test_2site(a,b)
                 else:
                     add_one()#if distance is too large, counted and skipped
          else:
              test_1site(random.randint(0,qubits-1))#if two sites are not tested, one is
-    print(randlist)
+    #print(randlist)#check list of accepted r values
 #                 
 #        test_1site(random.randint(0,qubits-1))
 #        test_2site(random.randint(0,qubits-1),random.randint(0,qubits-1))
+
        
