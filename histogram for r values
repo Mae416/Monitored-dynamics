@@ -7,3 +7,20 @@ plt.hist(data, bins=30, color='skyblue', edgecolor='black')
 plt.xlabel('r')
 plt.ylabel('Frequency')
 plt.show()
+
+
+Option #2->power distribution
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+s=1/.001
+n=100
+data = np.random.exponential(scale=s, size=n)
+plt.hist(data, bins=30,  edgecolor='black')
+
+plt.title(f"Exponential Distribution (Scale={s})")
+plt.xlabel("Value")
+plt.ylabel("Frequency")
+plt.grid(True)
+plt.show()
