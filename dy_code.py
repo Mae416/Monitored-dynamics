@@ -10,6 +10,8 @@ random.seed(j)#input some int for seed
 single=0#sys.arg[5] #probability (>1) of testing a signle site vs double
 alpha=0.01#decay rate (>1) used in 1/r^alpha to find drop off of r rate acceptance 
 randlist=[]#list of accepted r values between sites
+name="runseed"+str(j)+","+str(single)+","+str(alpha)#name of txt file created for run
+
 
 m=int(qubits/2)#halfway point of data set
 counts=0#number of counts
@@ -26,10 +28,11 @@ def add_one():#counts the steps
     counts=int(counts)
     counts+=1
     if counts%counts_step==0:#prints list for step
-        print(pair_list)#instead of print-have save to file
+        print(pair_list)#instead of print-have save to file- this seems ike it may only be useful for checking early data sets
         print(pairlist, end='\n')#
     if counts%bond_step==0:#prints number of across bonds per step
-        print(bonds)#instead of print-have save to file
+       #with open(name,"a") as file: #append to a file for every bond per step
+           #file.write(bonds)
 
 def across(j):#counts bonds across
     global bonds
@@ -113,6 +116,7 @@ def test_2site(s,l):
    
 if __name__ == "__main__":
     create_(qubits)
+    #with open(name,"w") as file: file.write("")#open a text file to collect data
 #     print(pair_list)#tests
 #     print(pairlist)
 #     print(qubits)
@@ -143,3 +147,4 @@ if __name__ == "__main__":
 #        test_2site(random.randint(0,qubits-1),random.randint(0,qubits-1))
 
        
+
