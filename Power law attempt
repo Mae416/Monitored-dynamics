@@ -121,9 +121,14 @@ if __name__ == "__main__":
         
          if p>=(single*100):#if p is greater than single pen, accepted to check two site
             a=random.randint(0,qubits-1)#pick a site
-            r=(1-a)**(1/(1-alpha))#determines the distance between the values?? 
-            randlist.append(r)
-            b=pair_list[a+r]#error code here- r is float, there is something wrong with the values 
+            x=random.random()#between 0 and 1 
+            r=(1-x)**(1/(1-alpha))#larges values of r appear at alpah 2.5, being 4 
+            randlist.append(r)#save values somewhere if we need them later 
+            if a>m:#choose second site 
+                b=a-r
+            else:
+                b=a+r
+            
             test_2site(a,b)
             
          
