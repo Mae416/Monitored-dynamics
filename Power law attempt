@@ -122,13 +122,15 @@ if __name__ == "__main__":
          if p>=(single*100):#if p is greater than single pen, accepted to check two site
             a=random.randint(0,qubits-1)#pick a site
             x=random.random()#between 0 and 1 
-            r=(1-x)**(1/(1-alpha))#larges values of r appear at alpah 2.5, being 4 
+            r=(1-x)**(1/(1-alpha))#larges values of r appear at alpah 2.5, being 4
+            r=round(r)
             randlist.append(r)#save values somewhere if we need them later 
-            if a>m:#choose second site 
+            if a>m and a-r>=0:#choose second site 
                 b=a-r
-            else:
+            if a<m and a+r<qubits:
                 b=a+r
-            
+            else:
+                add_one()
             test_2site(a,b)
             
          
