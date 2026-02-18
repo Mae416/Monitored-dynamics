@@ -130,7 +130,7 @@ if __name__ == "__main__":
             r=(1-x)**(1/(1-alpha))#larges values of r appear at alpah 2.5, being 4
             r=round(r)
             a=random.randint(0,qubits-1)
-            if a<m and r+a<qubits:
+            if a<m and r+a<qubits:#adds if on one end nd throws away the rest
                 b=r+a
                 randlist.append(r)
             if a>m and a-r>=0:
