@@ -1,0 +1,21 @@
+alpha=4
+single=0
+j=42
+while alpha<=5.1:
+    #print(alpha)
+    
+    for i in range(1,3):
+        qubits=100*int(i)
+#         print("qubits=",qubits)
+#         print("alpha=",alpha)
+        single=0
+        while single<=1:
+            #here is where the code needs to go
+            name_across="runseed_across"+str(j)+","+str(single)+","+str(alpha)
+            name_pairs="runseed_pairs"+str(j)+","+str(single)+","+str(alpha)
+            print(name_across)
+            print(name_pairs)
+            single+=0.2
+            
+    alpha+=0.2
+    
