@@ -4,14 +4,14 @@ import matplotlib.pyplot as plt
 
 pair_list=[]
 pairlist= []
-qubits=int(30)#sys.arg[0] #input number of qubits,
+qubits=int(10)#sys.arg[0] #input number of qubits,
 j=42#sys.arg[1]random seed
 counts_step=10#sys.arg[2] number of counts before printig list
 bond_step=50#sys.arg[3] how often to print bonds across
-runs=10000#sys.arg[4] number of runs
+runs=1000#sys.arg[4] number of runs
 random.seed(j)#input some int for seed
 single=0#sys.arg[5] probability % of testing a signle site vs double
-alpha=1#decay rate less than 1 used in 1/r^alpha to find drop off of r rate acceptance 
+alpha=0.5#decay rate less than 1 used in 1/r^alpha to find drop off of r rate acceptance 
 randlist=[]#list of accepted r values between sites
 name="runseed"+str(j)+","+str(single)+","+str(alpha)#name of txt file created for run
 
@@ -128,11 +128,12 @@ if __name__ == "__main__":
          if p>=single:#if p is greater than single pen, accepted to check two site
             a=random.randint(0,qubits-1)#choose two random sites
             b=random.randint(0,qubits-1)
-            r = abs(a-b)
-            if random.random() < .5:
-                r = qubits - abs(a-b)
-            print(r)
-            print()
+            
+            test=abs(a-b)#distance of sites
+            if test>=m:
+                r=qubits-test
+            if test<m:
+                r=test
             if a!=b:
                 accept= (1/(r**alpha))#accaptance rate of sites, decay rate for distance
                 g=np.random.rand()#generate random number between 0 and 1
@@ -161,12 +162,12 @@ if __name__ == "__main__":
     print(probs2)
 
     plt.figure(figsize=(5,4), dpi=200)
-    lp = np.log(probs)
+    lp = np.log(probs2)
     xl = np.log(x)
     fit = np.polyfit(xl, lp, 1)
     plt.plot(xl, lp, '.')
     plt.plot(xl, fit[0]*xl+fit[1], label='Fit: alpha={}'.format(-np.round(fit[0], 3)))
-    plt.xlabel('log(r)')
-    plt.ylabel('log(p(r))')
+    plt.xlabel('r')
+    plt.ylabel('p(r)')
     plt.legend()
     plt.show()
