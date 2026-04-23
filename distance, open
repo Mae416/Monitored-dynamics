@@ -8,10 +8,10 @@ qubits=int(10)#sys.arg[0] #input number of qubits,
 j=42#sys.arg[1]random seed
 counts_step=10#sys.arg[2] number of counts before printig list
 bond_step=50#sys.arg[3] how often to print bonds across
-runs=10000#sys.arg[4] number of runs
+runs=1000000#sys.arg[4] number of runs
 random.seed(j)#input some int for seed
 single=0#sys.arg[5] probability % of testing a signle site vs double
-alpha=0.5#decay rate less than 1 used in 1/r^alpha to find drop off of r rate acceptance 
+alpha=1.5#decay rate less than 1 used in 1/r^alpha to find drop off of r rate acceptance 
 randlist=[]#list of accepted r values between sites
 name="runseed"+str(j)+","+str(single)+","+str(alpha)#name of txt file created for run
 
@@ -124,25 +124,42 @@ if __name__ == "__main__":
     
     while counts<runs:
          p=np.random.rand() # random float between 0 and 1
-        
          if p>=single:#if p is greater than single pen, generate distance
+            #print("double")
             x=random.random()#between 0 and 1 
             r=(1-x)**(1/(1-alpha))#larges values of r appear at alpah 2.5, being 4
+            #print(r)
             r=round(r)
+            #print(r)
             a=random.randint(0,qubits-1)
-            if a<m and r+a<qubits:#adds if on one end nd throws away the rest
-                b=r+a
-                randlist.append(r)
-            if a>m and a-r>=0:
-                b=a-r
-                randlist.append(r)
             
-            test_2site(a,b)
+            y = random.random()
+            b = a+r
+            # if y > .5:
+            #     b = a+r
+            # else:
+            #     b = a-r
+            if b < qubits and b > 0:
+                if r > qubits:
+                    print("Big r!")
+                    print(r)
+                    print(a)
+                    print(b)
+                randlist.append(r)
+                test_2site(a,b)
+            # if a<m and r+a<qubits:#adds if on one end nd throws away the rest
+            #     b=r+a
+            #     randlist.append(r)
+            # if a>m and a-r>=0:
+            #     b=a-r
+            #     randlist.append(r)
+            
                     
 
                 #else:
                     #add_one()#if distance is too large, counted and skipped
          else:
+             #print("single")
              test_1site(random.randint(0,qubits-1))#if two sites are not tested, one is
     print("randlist:")
     print(randlist)
@@ -161,12 +178,12 @@ if __name__ == "__main__":
     print(probs2)
 
     plt.figure(figsize=(5,4), dpi=200)
-    lp = np.log(probs2)
+    lp = np.log(probs)
     xl = np.log(x)
     fit = np.polyfit(xl, lp, 1)
     plt.plot(xl, lp, '.')
     plt.plot(xl, fit[0]*xl+fit[1], label='Fit: alpha={}'.format(-np.round(fit[0], 3)))
-    plt.xlabel('r')
+    plt.xlabel('lor')
     plt.ylabel('p(r)')
     plt.legend()
     plt.show()
