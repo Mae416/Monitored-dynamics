@@ -1,0 +1,48 @@
+from r_values import randlist2  #Rand list 2 is generarated from the cluster. randlist is the locally genrated list from Curent Main
+
+
+  #First, I count the number of instances of each number in the lists and normalize them to get probabilities  p(x)  of finding distance  x  in randlist and randlist2
+rcounts = np.zeros(qubits)
+for r in randlist:
+    rcounts[r] += 1
+rcounts *= 1./np.sum(rcounts)
+
+rcounts2 = np.zeros(qubits)
+for r in randlist2:
+    rcounts2[r] += 1
+rcounts2 *= 1./np.sum(rcounts2)
+
+
+#Now, I'm manipulating the data by adding in the correction factor and getting rid of places where  p(x)=0 , since that messes up the logarithms.
+x = np.arange(0,qubits) # just the values of x
+x_trimmed = x[rcounts != 0] # only values of x where rcounts is nonzero (p(x)!=0)
+rcounts_trimmed = rcounts[rcounts != 0] # only the counts where p(x) != 0
+rcounts_corrected = rcounts_trimmed/(2*(qubits-x_trimmed)/(qubits*(qubits-1))) # dividing by correction factor
+log_rcounts = np.log(rcounts_corrected)
+log_x = np.log(x_trimmed)
+
+# repeating for rcounts2 (data from file)
+x2 = np.arange(0,qubits) 
+x2_trimmed = x2[rcounts2 != 0] 
+rcounts2_trimmed = rcounts2[rcounts2 != 0]
+rcounts2_corrected = rcounts2_trimmed/(2*(qubits-x2_trimmed)/(qubits*(qubits-1)))
+log_rcounts2 = np.log(rcounts2_corrected)
+log_x2 = np.log(x2_trimmed)
+
+
+    
+
+#Getting best-fit lines from the data:
+fit = np.polyfit(log_x, log_rcounts, 1)
+fit2 = np.polyfit(log_x2, log_rcounts2, 1)
+
+plt.figure(figsize=(5,4), dpi=200)
+plt.plot(log_x, log_rcounts, '.', color='c', markerfacecolor='none')
+plt.plot(log_x, fit[0]*log_x+fit[1], label='Fit (local): alpha={}'.format(-np.round(fit[0], 3)), color='c')
+
+plt.plot(log_x2, log_rcounts2, '.', color='m', markerfacecolor='none')
+plt.plot(log_x2, fit2[0]*log_x2+fit2[1], label='Fit (imported): alpha={}'.format(-np.round(fit2[0], 3)), color='m', ls=':')
+
+plt.xlabel('r')
+plt.ylabel('p(r)')
+plt.legend()
