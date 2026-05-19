@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+from ongoing_main import *
+from variables import names
+import random
+# import numpy as np
+
+qubits=names[0]
+seed=names[1]
+count_step=names[2]
+bond_step=names[3]
+runs=names[4]
+single=names[5]
+alpha=names[6]
+m=int(qubits/2)
+random.seed(seed)
+
+run(qubits,seed,count_step,bond_step,runs,single,alpha)
