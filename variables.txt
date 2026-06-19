@@ -1,0 +1,5 @@
+200#qubits
+42#seed
+100#bondstep
+100#coount step
+200000#runs
