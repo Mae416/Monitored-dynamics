@@ -1,0 +1,25 @@
+Universe   = vanilla
+Executable = _main.py
+Output     = out.log
+Error      = err.log
+Log        = condor.log
+
+Request_Cpus   = 1
+Request_Memory = 1GB
+
+Initialdir = single_0
+Queue
+
+Initialdir = single_0.2
+Queue
+
+Initialdir = single_0.4
+Queue
+
+Initialdir = single_0.6
+Queue
+
+Initialdir = single_0.8
+Queue
+
+Initialdir = single_1
