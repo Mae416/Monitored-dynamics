@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+import random
+import pickle
+names = []  # becomes list of inputs
+with open("variables.txt", 'r') as file:
+    for line in file:
+        names.append(float(line))
+qubits=int(names[0])
+seeds=int(names[1])
+bond_step=int(names[2])
+dt=int(names[3])
+single=float(names[4])
+alpha=float(names[5])
+plist=["x"]*qubits  #list of configurations
+def config(pairlist): # writes current configuration to the file 
+  pickle.dump(pairlist, file)
+def test_1site(s,pairlist):
+    j=pairlist[s]
+    if j!="x":
+      pairlist[s]="x"
+      pairlist[j]="x"
+def test_2site(s,l,pairlist):
+    a=pairlist[s]
+    b=pairlist[l]
+    if a=="x" and b=="x":#if both sites are unpaired, pair them
+        pairlist[s]=l
+        pairlist[l]=s
+    if a!="x" and b!="x": #if both are in pairs, swap them# two sites already in pairs? which pair do i prefer?
+        if a!=l and b!=s:
+          pairlist[s]=l
+          pairlist[l]=s
+          pairlist[a]=b
+          pairlist[b]=a
+    if a=="x" and b!="x": #if one is single, another in a bond, swap them
+        pairlist[l]=s
+        pairlist[s]=l
+        pairlist[b]="x"
+    if a!="x" and b=="x": #same as if one is single, other is not but swapped order
+        pairlist[l]=s
+        pairlist[s]=l
+        pairlist[a]="x"
+def run(qubits,seed,bond_step,dt,single,alpha,plist):
+    pairlist=plist.copy()
+    counts=0
+    while counts<dt:
+      p=random.random()#choose random number
+      if p>=(single):#if p is greater than single pen, accepted to check two site
+        s=random.randint(0,qubits-1)#choose two random sites
+        l=random.randint(0,qubits-1)
+        r=abs(s-l)#distance of sites
+        if s!=l:
+          accept= (1/(r**alpha)) # accaptance rate of sites, decay rate for dustance
+          g=random.random() # generate random number
+          if g <= accept:#if this is true, it is w/i accepance and the sites are tested.
+            test_2site(s,l,pairlist)
+            if counts%bond_step==0:
+              config(pairlist)
+            counts=counts+1
+      else:
+        test_1site(random.randint(0,qubits-1),pairlist)#if two sites are not tested, one is
+        if counts%bond_step==0:
+          config(pairlist)
+        counts=counts+1
+    config(pairlist)
+with open("data.pkl","ab") as file: # runs the program 
+    for i in range(0,seeds):
+        seed=i
+        random.seed(seed)
+        run(qubits,seed,bond_step,dt,single,alpha,plist) 
