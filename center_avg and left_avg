@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+import pickle
+count=0
+names = []  # becomes list of inputs
+
+with open("variables.txt", 'r') as file:
+    for line in file:
+        names.append(float(line))
+qubit=int(names[0])
+seed=100
+dt=int(names[2])
+t=int(names[3])
+j=int(t/dt)
+n=j*seed
+rows, cols = j, int(qubit/2)
+run = [[0 for _ in range(cols)] for _ in range(rows)]
+with open('center.pkl', 'rb') as file:
+  while count<=n:
+    try:
+          new=(pickle.load(file))
+          step=count%j
+          consider=run[step]
+          run[step] = [x + y for x, y in zip(new, consider)]
+          count+=1
+    except EOFError:
+      break
+  if count==n:
+    for i in range(len(run)):
+      mini=run[i]
+      for q in range(len(mini)):
+        mini[q]=(mini[q]/seed)
+      run[i]=mini
+with open('center_avg.pkl', 'ab') as avg_file:
+  pickle.dump(run, avg_file)
+
+
+
+
+#!/usr/bin/env python3
+import pickle
+count=0
+names = []  # becomes list of inputs
+
+with open("variables.txt", 'r') as file:
+    for line in file:
+        names.append(float(line))
+qubit=int(names[0])
+seed=100
+dt=int(names[2])
+t=int(names[3])
+j=int(t/dt)
+n=j*seed
+rows, cols = j, qubit
+run = [[0 for _ in range(cols)] for _ in range(rows)]
+with open('left.pkl', 'rb') as file:
+  while count<=n:
+    try:
+          new=(pickle.load(file))
+          step=count%j
+          consider=run[step]
+          run[step] = [x + y for x, y in zip(new, consider)]
+          count+=1
+    except EOFError:
+      break
+  if count==n:
+    for i in range(len(run)):
+      mini=run[i]
+      for q in range(len(mini)):
+        mini[q]=round((mini[q]/seed),3)
+      run[i]=mini
+with open('left_avg.pkl', 'ab') as avg_file:
+  pickle.dump(run, avg_file)
