@@ -1,3 +1,17 @@
+"""
+this code reads through the .pkl produced by maina nd records the left geometry
+if the input raw data was [6,x,x,x,x,x,0] the output for this particular time step would read [0,1,1,1,1,1,0]
+equivalently, n1 is the size of the list it. of the out list and n2 is the size of N-n1. The numbers recorded relate to the numbe of bonds crossing over a partition of sub sizes n1 and n2.
+
+in:  [6,x,x,x,x,x,0]
+first out:  [()6,x,x,x,x,x,0] where () denotes n1
+second :  [(6),x,x,x,x,x,0]
+third:  [(6,x,)x,x,x,x,0]
+"""
+
+
+
+
 #!/usr/bin/env python3
 import pickle
 count=0
