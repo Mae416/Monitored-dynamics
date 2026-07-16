@@ -1,3 +1,16 @@
+"""
+This code runs through the data.pkl file and determines the center configuration 
+if the input raw data was [6,x,x,x,x,x,0] the output for this particular time step would read [0,0,0]
+equivalently, n1 is the size of the list it, is is half the length of the subsystem, if i is 1, the substsem is 2 wide from the center. of the out list and n2 is the size of N-n1. 
+The numbers recorded relate to the numbe of bonds crossing over a partition of sub sizes n1 and n2. Note these subsystems begin form the center rather than the ;eft side
+
+in:  [6,x,x,x,x,0]
+first out:  [6,x,[)x,x,x,0] where () denotes n1
+second :  [6,x,[x),x,x,0]
+third:  [6[,x,x,x,x),0]
+"""
+
+
 #!/usr/bin/env python3
 import pickle
 count=0
