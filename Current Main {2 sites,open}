@@ -1,3 +1,21 @@
+"""
+Main produces .pkl of configuration by time. 
+data.pkl=
+{configuration at t1 for seed1}
+{configuration at t2 for seed1}
+{configuration at t3 for seed1}
+.
+.
+.
+{configuration at t1 for seed2}
+{configuration at t2 for seed2}
+{configuration at t3 for seed3}
+
+"""
+
+
+
+
 #!/usr/bin/env python3
 import random
 import pickle
