@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 import pickle
-names = []  # becomes list of inputs
-
+count=0
 with open("variables.txt", 'r') as file:
     for line in file:
         names.append(float(line))
 
 qubit=int(names[0])
-seed=int(names[1])
+seeds=int(names[1])
 dt=int(names[2])
 t=int(names[3])
 m=qubit/2
-time= int(seed* (t/dt))
+time= int(seeds* (t/dt))
+total = []
 e_center=[0]*int(m)
-count=0
+
 with open('data.pkl', 'rb') as file:
     with open("center.pkl","ab") as center_file:
       while count<time: # seeds * dt * t gives the total number of items in the list
         try:
-          d=0
           all_data=(pickle.load(file))
           count+=1
+          d=0
           for j in range(0,int(m)): #looking at the center!
             eb=0 # number of bonds across partioton for given configu
             a=int(m-d)
@@ -37,4 +37,4 @@ with open('data.pkl', 'rb') as file:
           pickle.dump(e_center, center_file)
         except EOFError:
             break
-print("done")
+print("done cener")
