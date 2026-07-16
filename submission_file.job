@@ -1,26 +1,11 @@
 Universe   = vanilla
-Executable = _main.py
-Output     = out.log
-Error      = err.log
+Executable = m_main.py
+Output     = out.$(Process)
+Error      = err.$(Process)
 Log        = condor.log
 
 Request_Cpus   = 1
-Request_Memory = 1GB
+Request_Memory = 5GB
 
-Initialdir = single_0
-Queue
-
-Initialdir = single_0.2
-Queue
-
-Initialdir = single_0.4
-Queue
-
-Initialdir = single_0.6
-Queue
-
-Initialdir = single_0.8
-Queue
-
-Initialdir = single_1
-Queue
+Initialdir = $(dirname)              # keep this line the same
+Queue dirname matching dirs 1000q_200k/*       #1000q_200k considers the directory where more directories are kept inwhich the code should run 
