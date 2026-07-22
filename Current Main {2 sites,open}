@@ -17,7 +17,7 @@ data.pkl=
 
 
 #!/usr/bin/env python3
-import random
+import numpy as np
 import pickle
 
 
@@ -36,14 +36,109 @@ alpha=float(names[5])
 
 plist=["x"]*qubits  #list of configurations
 
+"""
+The following classes were obtained from ChatGPT and implement a Walker-Vose alias table to generate pairs
+with the appropriate probability distribution.
+"""
+class AliasSampler:
+    def __init__(self, probabilities):
+        """
+        Build a Walker/Vose alias table.
+        probabilities: array-like, must sum to 1
+        """
+        probabilities = np.asarray(probabilities, dtype=float)
+        probabilities = probabilities / probabilities.sum()
+        self.n = len(probabilities)
+        # Scaled probabilities
+        scaled = probabilities * self.n
+        self.prob = np.zeros(self.n)
+        self.alias = np.zeros(self.n, dtype=np.int64)
+        small = []
+        large = []
+        for i, p in enumerate(scaled):
+            if p < 1.0:
+                small.append(i)
+            else:
+                large.append(i)
+        # Construct the table
+        while small and large:
+            s = small.pop()
+            l = large.pop()
+
+            self.prob[s] = scaled[s]
+            self.alias[s] = l
+
+            scaled[l] = scaled[l] - (1.0 - scaled[s])
+
+            if scaled[l] < 1.0:
+                small.append(l)
+            else:
+                large.append(l)
+
+        # Remaining entries are exactly 1
+        for i in large + small:
+            self.prob[i] = 1.0
+
+    def sample(self, size=1):
+        """
+        Draw samples. Returns indices 0,...,n-1.
+        """
+        i = np.random.randint(0, self.n, size=size)
+        u = np.random.random(size)
+
+        return np.where(u < self.prob[i], i, self.alias[i])
+
+
+class PowerLawInteractionSampler:
+    def __init__(self, N, alpha):
+        """
+        Samples ordered pairs (i,j) with probability proportional
+        to |i-j|^-alpha.
+        """
+
+        self.N = N
+
+        # Possible distances
+        r = np.arange(1, N)
+
+        # Number of pairs at distance r times interaction strength
+        weights = (N - r) * r**(-alpha)
+
+        self.distance_sampler = AliasSampler(weights)
+
+
+    def sample(self, size=1):
+        N = self.N
+
+        # Draw distances
+        r = self.distance_sampler.sample(size) + 1
+
+        # Draw the smaller index
+        x = np.array([
+            np.random.randint(0, N-d)
+            for d in r
+        ])
+
+        # Choose orientation
+        forward = np.random.random(size) < 0.5
+
+        i = np.where(forward, x, x+r)
+        j = np.where(forward, x+r, x)
+
+        return i, j
+    
+
+"""
+The following functions are for the simulation!
+"""
 
 def config(pairlist):
-  pickle.dump(pairlist, file)
+    pickle.dump(pairlist, file)
 def test_1site(s,pairlist):
     j=pairlist[s]
     if j!="x":
-      pairlist[s]="x"
-      pairlist[j]="x"
+        pairlist[s]="x"
+        pairlist[j]="x"
 def test_2site(s,l,pairlist):
     a=pairlist[s]
     b=pairlist[l]
@@ -52,10 +147,10 @@ def test_2site(s,l,pairlist):
         pairlist[l]=s
     if a!="x" and b!="x": #if both are in pairs, swap them# two sites already in pairs? which pair do i prefer?
         if a!=l and b!=s:
-          pairlist[s]=l
-          pairlist[l]=s
-          pairlist[a]=b
-          pairlist[b]=a
+            pairlist[s]=l
+            pairlist[l]=s
+            pairlist[a]=b
+            pairlist[b]=a
     if a=="x" and b!="x": #if one is single, another in a bond, swap them
         pairlist[l]=s
         pairlist[s]=l
@@ -64,36 +159,33 @@ def test_2site(s,l,pairlist):
         pairlist[l]=s
         pairlist[s]=l
         pairlist[a]="x"
-def run(qubits,seed,dt,t,single,alpha,plist):
+
+def run(qubits,dt,t,single,alpha_sampler,plist):
+
+    ss, ls = alpha_sampler.sample(t)
 
     pairlist=plist.copy()
     counts=0
     while counts<t:
-      p=random.random()#choose random number
-      if p>=(single):#if p is greater than single pen, accepted to check two site
-        pair=False
-        while pair==False:
-          s=random.randint(0,qubits-1)#choose two random sites
-          l=random.randint(0,qubits-1)
-          r=abs(s-l)#distance of sites
-          if s!=l:
-            accept= (1/(r**alpha)) # accaptance rate of sites, decay rate for dustance
-            g=random.random() # generate random number
-            if g <= accept:
-              test_2site(s,l,pairlist)
-              pair=True
-              if counts%dt==0:
+        p=np.random.rand()#choose random number
+        if p>=(single):#if p is greater than single pen, accepted to check two site
+            s = ss[counts]
+            l = ls[counts]
+            # r=abs(s-l)#distance of sites
+            test_2site(s,l,pairlist)
+            if counts%dt==0:
                 config(pairlist)
-              counts=counts+1
+            counts=counts+1
+        else:
+            test_1site(np.random.randint(0,qubits-1),pairlist)#if two sites are not tested, one is
+            if counts%dt==0:
+                config(pairlist)
+            counts=counts+1
 
-      else:
-        test_1site(random.randint(0,qubits-1),pairlist)#if two sites are not tested, one is
-        if counts%dt==0:
-          config(pairlist)
-        counts=counts+1
 
 with open("data.pkl","ab") as file:
+    alpha_sampler = PowerLawInteractionSampler(N=qubits, alpha=alpha)
     for i in range(seeds-100,seeds):
         seed=i
-        random.seed(seed)
-        run(qubits,seed,dt,t,single,alpha,plist)
+        np.random.default_rng(seed)
+        run(qubits,dt,t,single,alpha_sampler,plist)
