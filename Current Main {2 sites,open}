@@ -169,15 +169,15 @@ def run(qubits,dt,t,single,alpha_sampler,plist):
     while counts<t:
         p=np.random.rand()#choose random number
         if p>=(single):#if p is greater than single pen, accepted to check two site
-            s = ss[counts]
-            l = ls[counts]
+            s = ss[counts].item()
+            l = ls[counts].item()
             # r=abs(s-l)#distance of sites
             test_2site(s,l,pairlist)
             if counts%dt==0:
                 config(pairlist)
             counts=counts+1
         else:
-            test_1site(np.random.randint(0,qubits-1),pairlist)#if two sites are not tested, one is
+            test_1site(np.random.randint(0,qubits),pairlist)#if two sites are not tested, one is
             if counts%dt==0:
                 config(pairlist)
             counts=counts+1
