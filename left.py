@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import pickle
-names = []  # becomes list of inputs
+names = []
 with open("variables.txt", 'r') as file:
     for line in file:
         names.append(float(line))
