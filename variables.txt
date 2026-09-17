@@ -1,6 +1,0 @@
-1000   # qubits
-100    # number of seeds ran
-10     # dt time interval
-20000  # t total time duration
-0      # p probability of single site selection
-0      # alpha probabitility of distance rejection 
