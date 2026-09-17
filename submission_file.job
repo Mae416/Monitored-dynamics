@@ -1,11 +1,14 @@
 Universe   = vanilla
-Executable = m_main.py
-Output     = out.$(Process)
-Error      = err.$(Process)
-Log        = condor.log
+PyVenv      = my_venv
+Executable = main.py
+Environment = PATH=$ENV(PWD)/$(PyVenv)/bin:$ENV(PATH);
+
+Output     = main.log
+Error      = main.error
+Log        = main.log
 
 Request_Cpus   = 1
 Request_Memory = 5GB
 
-Initialdir = $(dirname)              # keep this line the same
-Queue dirname matching dirs 1000q_200k/*       #1000q_200k considers the directory where more directories are kept inwhich the code should run 
+Initialdir = alpha
+Queue
